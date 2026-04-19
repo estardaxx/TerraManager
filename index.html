@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TerraManager — Panel de Administración</title>
+    <meta name="description" content="Panel de administración para TerraShop - TShock para Terraria">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app" id="app">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">⚡</div>
+                <div class="brand-text"><h1>Terra</h1><span>Manager</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item" data-view="home" id="nav-home"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></button>
+                <button class="nav-item" data-view="settings" id="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label">Configuración</span></button>
+                <div class="nav-divider"></div>
+                <span class="nav-section-label">TIENDA</span>
+                <button class="nav-item active" data-view="products" id="nav-products"><span class="nav-icon">📦</span><span class="nav-label">Productos</span></button>
+                <button class="nav-item" data-view="categories" id="nav-categories"><span class="nav-icon">📁</span><span class="nav-label">Categorías</span></button>
+                <div class="nav-divider"></div>
+                <span class="nav-section-label">TELEPORT</span>
+                <button class="nav-item" data-view="tp-players" id="nav-tp-players"><span class="nav-icon">👥</span><span class="nav-label">Jugadores</span></button>
+                <button class="nav-item" data-view="tp-warps" id="nav-tp-warps"><span class="nav-icon">📍</span><span class="nav-label">Warps</span></button>
+                <button class="nav-item" data-view="tp-groups" id="nav-tp-groups"><span class="nav-icon">👨‍👩‍👦</span><span class="nav-label">Grupos</span></button>
+                <div class="nav-divider"></div>
+                <span class="nav-section-label">USUARIOS</span>
+                <button class="nav-item" data-view="inv-editor" id="nav-inv-editor"><span class="nav-icon">👥</span><span class="nav-label">User Manager</span></button>
+                <div class="nav-divider"></div>
+                <span class="nav-section-label">SERVIDOR</span>
+                <button class="nav-item" data-view="console" id="nav-console"><span class="nav-icon">🖥️</span><span class="nav-label">Consola</span></button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="connection-badge" id="connection-badge">
+                    <span class="status-dot disconnected" id="status-dot"></span>
+                    <span class="status-label" id="status-label">Sin conexión</span>
+                </div>
+                <button class="btn-reload" id="btn-reload" title="Recargar datos"><span class="reload-icon">⟳</span> Recargar</button>
+            </div>
+        </aside>
+
+        <main class="main" id="main-content">
+            <!-- HOME / MÓDULOS -->
+            <section class="view" id="view-home">
+                <header class="view-header"><div class="view-title"><h2>Módulos</h2></div></header>
+                <div class="modules-grid">
+                    <div class="module-card active" data-module="terrashop" id="module-terrashop">
+                        <div class="module-icon">🏪</div>
+                        <h3>TerraShop</h3>
+                        <p>Gestión de tienda</p>
+                        <span class="module-badge active">Activo</span>
+                    </div>
+                    <div class="module-card active" data-module="terratp" id="module-terratp">
+                        <div class="module-icon">📍</div>
+                        <h3>TerraTP</h3>
+                        <p>Teleport de jugadores</p>
+                        <span class="module-badge active">Activo</span>
+                    </div>
+                    <div class="module-card active" data-module="terrainv" id="module-terrainv">
+                        <div class="module-icon">👥</div>
+                        <h3>User Manager</h3>
+                        <p>Gestión de jugadores</p>
+                        <span class="module-badge active">Activo</span>
+                    </div>
+                    <div class="module-card active" data-module="banfull" id="module-banfull">
+                        <div class="module-icon">🔨</div>
+                        <h3>BanFull</h3>
+                        <p>Sistema de baneos</p>
+                        <span class="module-badge active">Activo</span>
+                    </div>
+                    <div class="module-card active" data-module="console" id="module-console">
+                        <div class="module-icon">🖥️</div>
+                        <h3>Consola</h3>
+                        <p>Terminal del servidor</p>
+                        <span class="module-badge active">Activo</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRODUCTOS -->
+            <section class="view active" id="view-products">
+                <header class="view-header">
+                    <div class="view-title"><h2>Productos</h2><span class="badge" id="products-count">0</span></div>
+                    <div class="view-toolbar">
+                        <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="search-input" placeholder="Buscar producto..."></div>
+                        <select id="filter-cat" class="select-styled"><option value="">Todas las categorías</option></select>
+                        <button class="btn btn-primary" id="btn-add-product"><span>+</span> Agregar</button>
+                    </div>
+                </header>
+
+                <!-- TOOLBAR BULK (aparece al seleccionar) -->
+                <div class="bulk-toolbar" id="bulk-toolbar" style="display:none;">
+                    <span class="bulk-info">✦ <span id="bulk-count">0</span> seleccionados</span>
+                    <div class="bulk-actions">
+                        <button class="btn btn-danger btn-sm" id="btn-bulk-delete"><span>🗑️</span> Eliminar <kbd>Backspace</kbd></button>
+                        <button class="btn btn-ghost btn-sm" id="btn-bulk-disable"><span>⏸️</span> Desactivar <kbd>Supr</kbd></button>
+                        <button class="btn btn-ghost btn-sm" id="btn-bulk-enable"><span>▶️</span> Activar</button>
+                        <button class="btn btn-ghost btn-sm" id="btn-bulk-clear">✕ Deseleccionar <kbd>Esc</kbd></button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper" id="products-table-wrapper">
+                    <table class="data-table" id="products-table">
+                        <thead><tr>
+                            <th class="col-select"><label class="check-wrap"><input type="checkbox" id="select-all"><span class="check-box"></span></label></th>
+                            <th class="col-id">#</th><th class="col-name">Nombre</th><th class="col-itemid">Item ID</th>
+                            <th class="col-qty">Cantidad</th><th class="col-price">Precio</th><th class="col-cat">Categoría</th>
+                            <th class="col-status">Estado</th><th class="col-actions">Acciones</th>
+                        </tr></thead>
+                        <tbody id="products-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="empty-products" style="display:none;">
+                    <div class="empty-icon">📦</div><h3>Sin productos</h3><p>Agrega tu primer producto a la tienda</p>
+                    <button class="btn btn-primary" id="btn-add-product-empty">+ Agregar Producto</button>
+                </div>
+                <div class="hotkey-hints">
+                    <span>Click = Selección múltiple</span>
+                    <span><kbd>Backspace</kbd> = Eliminar</span>
+                    <span><kbd>Supr</kbd> = Desactivar</span>
+                    <span><kbd>Enter</kbd> = Confirmar</span>
+                    <span><kbd>Esc</kbd> = Cancelar</span>
+                </div>
+            </section>
+
+            <!-- TP: JUGADORES -->
+            <section class="view" id="view-tp-players">
+                <header class="view-header">
+                    <div class="view-title"><h2>Jugadores</h2><span class="badge" id="tp-players-count">0</span></div>
+                    <div class="view-toolbar">
+                        <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="tp-search-input" placeholder="Buscar jugador..."></div>
+                        <button class="btn btn-ghost btn-sm" id="btn-tp-refresh"><span>⟳</span> Actualizar</button>
+                    </div>
+                </header>
+
+                <div class="tp-layout">
+                    <div class="tp-players-panel">
+                        <!-- Filtros rápidos -->
+                        <div class="tp-filter-bar">
+                            <button class="tp-filter-btn active" data-filter="all" id="tp-filter-all">Todos <span class="tp-filter-count" id="tp-count-all">0</span></button>
+                            <button class="tp-filter-btn" data-filter="online" id="tp-filter-online">🟢 Online <span class="tp-filter-count" id="tp-count-online">0</span></button>
+                            <button class="tp-filter-btn" data-filter="offline" id="tp-filter-offline">⚫ Offline <span class="tp-filter-count" id="tp-count-offline">0</span></button>
+                            <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+                                <label class="check-wrap" style="gap:6px;"><input type="checkbox" id="tp-select-all"><span class="check-box"></span><span style="font-size:0.76rem;color:var(--text-dim);">Todos</span></label>
+                            </div>
+                        </div>
+
+                        <!-- Grid de jugadores compacto -->
+                        <div class="tp-players-grid" id="tp-players-grid"></div>
+
+                        <div class="empty-state" id="tp-empty-players" style="display:none;">
+                            <div class="empty-icon">👥</div><h3>Sin jugadores</h3><p>No hay jugadores registrados en el servidor</p>
+                        </div>
+                    </div>
+
+                    <!-- BARRA DE COMANDO TP -->
+                    <div class="tp-command-bar" id="tp-command-bar">
+                        <div class="tp-command-header">
+                            <span class="tp-cmd-icon">⚡</span>
+                            <span class="tp-cmd-title">Teleport</span>
+                            <span class="tp-cmd-selected" id="tp-cmd-selected">0 seleccionados</span>
+                        </div>
+                        <div class="tp-command-body">
+                            <div class="tp-dest-tabs">
+                                <button class="tp-tab active" data-dest="player" id="tp-tab-player">👤 Jugador</button>
+                                <button class="tp-tab" data-dest="warp" id="tp-tab-warp">📍 Warp</button>
+                                <button class="tp-tab" data-dest="coords" id="tp-tab-coords">🗺️ Coordenadas</button>
+                            </div>
+                            <div class="tp-dest-content" id="tp-dest-content">
+                                <!-- Destino: Jugador -->
+                                <div class="tp-dest-panel active" id="tp-dest-player">
+                                    <div class="searchable-select" id="ss-tp-player">
+                                        <div class="ss-display" tabindex="0">
+                                            <span class="ss-value ss-placeholder">Selecciona destino...</span>
+                                            <span class="ss-arrow">▾</span>
+                                        </div>
+                                        <div class="ss-dropdown">
+                                            <div class="ss-search-wrap"><span class="ss-search-icon">🔍</span><input type="text" class="ss-search" placeholder="Buscar jugador..."></div>
+                                            <div class="ss-options"></div>
+                                            <div class="ss-empty" style="display:none;">Sin resultados</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Destino: Warp -->
+                                <div class="tp-dest-panel" id="tp-dest-warp">
+                                    <div class="searchable-select" id="ss-tp-warp">
+                                        <div class="ss-display" tabindex="0">
+                                            <span class="ss-value ss-placeholder">Selecciona warp...</span>
+                                            <span class="ss-arrow">▾</span>
+                                        </div>
+                                        <div class="ss-dropdown">
+                                            <div class="ss-search-wrap"><span class="ss-search-icon">🔍</span><input type="text" class="ss-search" placeholder="Buscar warp..."></div>
+                                            <div class="ss-options"></div>
+                                            <div class="ss-empty" style="display:none;">Sin resultados</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Destino: Coordenadas -->
+                                <div class="tp-dest-panel" id="tp-dest-coords">
+                                    <div class="tp-coords-inputs">
+                                        <div class="tp-coord-field">
+                                            <label>X</label>
+                                            <input type="number" id="tp-coord-x" class="input-styled" placeholder="0">
+                                        </div>
+                                        <div class="tp-coord-field">
+                                            <label>Y</label>
+                                            <input type="number" id="tp-coord-y" class="input-styled" placeholder="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-block tp-execute-btn" id="btn-tp-execute">⚡ Teleportar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hotkey-hints">
+                    <span>Click = Selección múltiple</span>
+                    <span><kbd>Enter</kbd> = Teleportar</span>
+                    <span><kbd>Esc</kbd> = Deseleccionar</span>
+                </div>
+            </section>
+
+            <!-- TP: WARPS -->
+            <section class="view" id="view-tp-warps">
+                <header class="view-header">
+                    <div class="view-title"><h2>Warps Guardados</h2><span class="badge" id="tp-warps-count">0</span></div>
+                    <div class="view-toolbar">
+                        <button class="btn btn-primary" id="btn-add-warp"><span>+</span> Nuevo Warp</button>
+                    </div>
+                </header>
+                <div class="cards-grid" id="tp-warps-grid"></div>
+                <div class="empty-state" id="tp-empty-warps" style="display:none;">
+                    <div class="empty-icon">📍</div><h3>Sin warps</h3><p>Guarda ubicaciones para teleport rápido</p>
+                    <button class="btn btn-primary" id="btn-add-warp-empty"><span>+</span> Nuevo Warp</button>
+                </div>
+            </section>
+
+            <!-- TP: GRUPOS -->
+            <section class="view" id="view-tp-groups">
+                <header class="view-header">
+                    <div class="view-title"><h2>Grupos de Jugadores</h2><span class="badge" id="tp-groups-count">0</span></div>
+                    <div class="view-toolbar">
+                        <button class="btn btn-primary" id="btn-add-group"><span>+</span> Nuevo Grupo</button>
+                    </div>
+                </header>
+                <div class="cards-grid" id="tp-groups-grid"></div>
+                <div class="empty-state" id="tp-empty-groups" style="display:none;">
+                    <div class="empty-icon">👨‍👩‍👦</div><h3>Sin grupos</h3><p>Crea grupos de jugadores para teleports masivos</p>
+                    <button class="btn btn-primary" id="btn-add-group-empty"><span>+</span> Nuevo Grupo</button>
+                </div>
+            </section>
+
+            <!-- USER MANAGER -->
+            <section class="view" id="view-inv-editor">
+                <header class="view-header">
+                    <div class="view-title"><h2>User Manager</h2></div>
+                    <div class="view-toolbar">
+                        <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="inv-search-input" placeholder="Buscar jugador..."></div>
+                        <button class="btn btn-ghost btn-sm" id="btn-inv-refresh"><span>⟳</span> Actualizar</button>
+                    </div>
+                </header>
+
+                <!-- Selector compacto de jugadores (arriba) -->
+                <div class="inv-player-selector-bar">
+                    <div class="tp-filter-bar" style="margin-bottom:8px;">
+                        <button class="tp-filter-btn active" data-invfilter="all" id="inv-filter-all">Todos <span class="tp-filter-count" id="inv-count-all">0</span></button>
+                        <button class="tp-filter-btn" data-invfilter="online" id="inv-filter-online">🟢 Online <span class="tp-filter-count" id="inv-count-online">0</span></button>
+                        <button class="tp-filter-btn" data-invfilter="offline" id="inv-filter-offline">⚫ Offline <span class="tp-filter-count" id="inv-count-offline">0</span></button>
+                        <button class="tp-filter-btn" data-invfilter="banned" id="inv-filter-banned">🚫 Baneados <span class="tp-filter-count" id="inv-count-banned">0</span></button>
+                    </div>
+                    <div class="tp-players-grid inv-players-compact" id="inv-players-grid"></div>
+                    <div class="empty-state" id="inv-empty-players" style="display:none;">
+                        <div class="empty-icon">👥</div><h3>Sin jugadores</h3><p>No hay jugadores registrados</p>
+                    </div>
+                </div>
+
+                <!-- Panel de usuario (abajo, grande) -->
+                <div class="inv-main-panel" id="inv-editor-panel">
+                    <!-- Estado vacío -->
+                    <div id="inv-panel-empty" class="empty-state" style="padding: 30px 10px;">
+                        <div class="empty-icon" style="font-size: 2.2rem;">👥</div>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">Selecciona un jugador para gestionar</p>
+                    </div>
+
+                    <!-- Contenido del usuario -->
+                    <div id="inv-panel-content" style="display: none;">
+                        <!-- Header: nombre + stats + ban status -->
+                        <div class="inv-content-header">
+                            <div class="um-header-left">
+                                <span class="inv-player-name" id="inv-current-player-name">Ninguno</span>
+                                <span class="um-ban-badge" id="um-ban-badge" style="display:none;">🚫 BANEADO</span>
+                            </div>
+                            <div class="um-header-right">
+                                <div class="inv-stats-row" id="inv-player-stats"></div>
+                                <div class="um-ban-actions" id="um-ban-actions">
+                                    <button class="btn btn-danger btn-sm" id="btn-um-ban" title="Banear jugador"><span>🔨</span> Banear</button>
+                                    <button class="btn btn-success btn-sm" id="btn-um-unban" title="Desbanear jugador" style="display:none;"><span>✅</span> Desbanear</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info de ban (si está baneado) -->
+                        <div class="um-ban-info" id="um-ban-info" style="display:none;"></div>
+
+                        <!-- Pestañas de sección -->
+                        <div class="inv-tabs-compact" id="inv-section-tabs">
+                            <button class="inv-tab-btn active" data-section="inventory" title="Inventario Principal">🎒 Principal</button>
+                            <button class="inv-tab-btn" data-section="piggy" title="Hucha">🐷 Hucha</button>
+                            <button class="inv-tab-btn" data-section="safe" title="Caja Fuerte">🔒 Caja Fuerte</button>
+                            <button class="inv-tab-btn" data-section="void" title="Saco del Vacío">🌀 Vacío</button>
+                            <button class="inv-tab-btn" data-section="forge" title="Forja Shimmer">✨ Forja</button>
+                            <button class="inv-tab-btn" data-section="armor" title="Equipo y Armadura">🛡️ Equipo</button>
+                        </div>
+
+                        <!-- Grid de slots -->
+                        <div class="inv-slots-grid" id="inv-slots-grid"></div>
+
+                        <!-- Acciones -->
+                        <div class="inv-action-bar">
+                            <button class="btn btn-primary btn-sm" id="btn-inv-give"><span>➕</span> Dar Item</button>
+                            <button class="btn btn-ghost btn-sm" id="btn-inv-clear-section"><span>🧹</span> Limpiar Sección</button>
+                            <button class="btn btn-danger btn-sm" id="btn-inv-clear-all"><span>⚠️</span> Limpiar Todo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hotkey-hints">
+                    <span>Click en slot = Editar item</span>
+                    <span><kbd>Esc</kbd> = Volver</span>
+                </div>
+            </section>
+
+            <!-- CONSOLA -->
+            <section class="view" id="view-console">
+                <header class="view-header">
+                    <div class="view-title"><h2>Consola</h2><span class="badge">Terminal</span></div>
+                    <div class="view-toolbar">
+                        <div class="console-status-bar" id="console-status-bar">
+                            <span class="console-status-item" id="console-server-name">🖥️ —</span>
+                            <span class="console-status-item" id="console-player-count">👥 0/0</span>
+                            <span class="console-status-item" id="console-world-name">🌎 —</span>
+                        </div>
+                    </div>
+                </header>
+                <div class="console-container">
+                    <div class="console-output" id="console-output">
+                        <div class="console-welcome">
+                            <span class="console-welcome-title">⚡ TerraManager Console</span>
+                            <span>Escribe comandos del servidor. Usa ↑↓ para navegar historial.</span>
+                            <span>Ejemplos: /who, /playing, /broadcast mensaje, /kick jugador</span>
+                        </div>
+                    </div>
+                    <div class="console-input-bar">
+                        <span class="console-prompt">❯</span>
+                        <input type="text" id="console-input" class="console-input" placeholder="Escribe un comando..." autocomplete="off" spellcheck="false">
+                        <button class="btn btn-primary btn-sm" id="btn-console-send">Enviar</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORÍAS -->
+            <section class="view" id="view-categories">
+                <header class="view-header">
+                    <div class="view-title"><h2>Categorías</h2><span class="badge" id="categories-count">0</span></div>
+                    <div class="view-toolbar"><button class="btn btn-primary" id="btn-add-category"><span>+</span> Nueva Categoría</button></div>
+                </header>
+                <div class="cards-grid" id="categories-grid"></div>
+                <div class="empty-state" id="empty-categories" style="display:none;">
+                    <div class="empty-icon">📁</div><h3>Sin categorías</h3><p>Crea tu primera categoría</p>
+                    <button class="btn btn-primary" id="btn-add-category-empty">+ Nueva Categoría</button>
+                </div>
+            </section>
+
+            <!-- CONFIGURACIÓN -->
+            <section class="view" id="view-settings">
+                <header class="view-header"><div class="view-title"><h2>Configuración</h2></div></header>
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <div class="settings-card-header"><span class="settings-icon">🏪</span><h3>Tienda</h3></div>
+                        <div class="form-group"><label for="cfg-shop-name">Nombre de la tienda</label><input type="text" id="cfg-shop-name" placeholder="TerraShop" class="input-styled"></div>
+                        <div class="form-group"><label for="cfg-items-page">Items por página (en juego)</label><input type="number" id="cfg-items-page" min="3" max="20" value="8" class="input-styled"></div>
+                        <button class="btn btn-primary btn-block" id="btn-save-shop-config">Guardar Tienda</button>
+                    </div>
+                    <div class="settings-card">
+                        <div class="settings-card-header"><span class="settings-icon">🌐</span><h3>Conexión al Servidor</h3></div>
+                        <div class="form-group"><label for="cfg-host">Host</label><input type="text" id="cfg-host" placeholder="smaugz.axenthost.me" class="input-styled"><small>IP o dominio de tu servidor</small></div>
+                        <div class="form-group"><label for="cfg-port">Puerto REST</label><input type="number" id="cfg-port" value="7878" class="input-styled"></div>
+                        <div class="form-group"><label for="cfg-token">Token</label><input type="password" id="cfg-token" placeholder="Token REST" class="input-styled"></div>
+                        <div class="form-group">
+                            <label>Obtener Token</label>
+                            <div style="display:flex;gap:8px;align-items:flex-end;">
+                                <div style="flex:1"><input type="text" id="cfg-username" placeholder="Usuario" class="input-styled"></div>
+                                <div style="flex:1"><input type="password" id="cfg-password" placeholder="Contraseña" class="input-styled"></div>
+                                <button class="btn btn-ghost" id="btn-get-token">🔑</button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                <input type="checkbox" id="cfg-autologin" style="width:16px;height:16px;">
+                                <span>Auto-login al iniciar servidor</span>
+                            </label>
+                            <small style="color:var(--text-dim);display:block;margin-top:4px;">Guarda las credenciales y obtiene un token nuevo automáticamente al iniciar el servidor</small>
+                            <button class="btn btn-ghost btn-sm" id="btn-save-autologin" style="margin-top:8px;">💾 Guardar Credenciales</button>
+                        </div>
+                        <button class="btn btn-primary btn-block" id="btn-save-connection" style="margin-top:14px;">Guardar y Conectar</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETUP -->
+            <section class="view" id="view-setup">
+                <div class="setup-container">
+                    <div class="setup-icon">🏪</div>
+                    <h2>Bienvenido a TerraShop Manager</h2>
+                    <p>Configura la conexión a tu servidor TShock.</p>
+                    <div class="form-group setup-form"><label for="setup-host">Host</label><input type="text" id="setup-host" placeholder="smaugz.axenthost.me" class="input-styled input-lg"></div>
+                    <div class="form-group setup-form"><label for="setup-port">Puerto REST</label><input type="number" id="setup-port" value="7878" class="input-styled input-lg"></div>
+                    <div class="form-group setup-form"><label for="setup-username">Usuario TShock</label><input type="text" id="setup-username" placeholder="Admin" class="input-styled input-lg"></div>
+                    <div class="form-group setup-form"><label for="setup-password">Contraseña</label><input type="password" id="setup-password" class="input-styled input-lg"></div>
+                    <button class="btn btn-primary btn-lg" id="btn-setup-connect">🔌 Conectar</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <div class="modal-header"><h3 id="modal-title">Modal</h3><button class="modal-close" id="modal-close">&times;</button></div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer">
+                <button class="btn btn-ghost" id="modal-cancel">Cancelar <kbd>Esc</kbd></button>
+                <button class="btn btn-primary" id="modal-confirm">Confirmar <kbd>Enter</kbd></button>
+            </div>
+        </div>
+    </div>
+    <div class="toast-container" id="toast-container"></div>
+    <script src="app.js"></script>
+</body>
+</html>
